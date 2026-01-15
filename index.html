@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>修仙·病毒大逃杀 Demo (优化版)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ========================
+           2) Basic CSS (Optimized)
+           ======================== */
+        :root {
+            --bg-color: #050505;
+            --text-color: #cfd8dc;
+            --accent-color-b: #ff5252;
+            --accent-dim: #b71c1c;
+            --danger-color: #e53935;
+            --secondary-bg: #121212;
+            --card-bg: #1c1c1c;
+            --border-color: #333;
+            --font-serif: 'Noto Serif SC', 'Songti SC', serif;
+            --font-sans: 'Noto Sans SC', system-ui, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-sans);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 540px;
+            padding: 0;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background: #0a0a0a;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        /* Header & Progress */
+        header {
+            padding: 20px 25px;
+            background: linear-gradient(180deg, rgba(20,20,20,1) 0%, rgba(10,10,10,0) 100%);
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        h1 { 
+            margin: 0; 
+            font-family: var(--font-serif);
+            font-weight: 700;
+            font-size: 1.4rem; 
+            color: #eee;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+        }
+        
+        .subtitle {
+            font-size: 0.8rem;
+            color: #777;
+            margin-top: 4px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Status Bar (HUD) */
+        .status-bar {
+            padding: 15px 25px;
+            background: #0f0f0f;
+            border-bottom: 1px solid #222;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .stat-label {
+            font-size: 0.75rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stat-value {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #fff;
+            font-family: monospace;
+        }
+        .stat-value.danger { color: var(--danger-color); text-shadow: 0 0 8px rgba(229, 57, 53, 0.4); }
+
+        .clue-indicator {
+            display: flex;
+            gap: 4px;
+        }
+        .clue-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #333;
+            border: 1px solid #444;
+        }
+        .clue-dot.active {
+            background: var(--accent-color-b);
+            box-shadow: 0 0 5px var(--accent-color-b);
+            border-color: var(--accent-color-b);
+        }
+
+        /* Game Area */
+        #game-area {
+            flex-grow: 1;
+            padding: 20px 25px 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .narration-text {
+            font-family: var(--font-serif);
+            font-style: italic;
+            color: #b0bec5;
+            font-size: 1rem;
+            line-height: 1.7;
+            padding: 15px 20px;
+            background: rgba(255,255,255,0.03);
+            border-left: 3px solid #546e7a;
+            border-radius: 0 4px 4px 0;
+            margin-bottom: 5px;
+        }
+        
+        .scene-text {
+            font-size: 1.05rem;
+            color: #cfd8dc;
+            line-height: 1.8;
+            min-height: 60px;
+        }
+
+        .system-msg {
+            font-size: 0.85rem;
+            color: #ffab91;
+            text-align: center;
+            padding: 8px;
+            border-top: 1px solid rgba(255,87,34,0.2);
+            border-bottom: 1px solid rgba(255,87,34,0.2);
+            background: rgba(255,87,34,0.05);
+            animation: fadeIn 0.5s;
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: auto; /* Push to bottom */
+        }
+
+        button {
+            background: linear-gradient(90deg, #1a1a1a 0%, #222 100%);
+            color: #ccc;
+            border: 1px solid #333;
+            padding: 16px 20px;
+            border-radius: 2px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1rem;
+            transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+            font-family: var(--font-sans);
+        }
+
+        button:hover {
+            background: #2a2a2a;
+            border-color: #555;
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        
+        button::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 3px;
+            background: #444;
+            transition: background 0.2s;
+        }
+        button:hover::before { background: #fff; }
+
+        button.high-risk {
+            border-color: #5d2424;
+            background: linear-gradient(90deg, #1a0f0f 0%, #241414 100%);
+        }
+        button.high-risk::before { background: var(--danger-color); }
+        button.high-risk:hover { border-color: var(--danger-color); }
+        
+        button.high-risk::after {
+            content: "⚠️ 风险";
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.7rem;
+            color: var(--danger-color);
+            opacity: 0.7;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        button.primary {
+            background: linear-gradient(90deg, #b71c1c 0%, #d32f2f 100%);
+            border: none;
+            color: white;
+            font-weight: 500;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+        button.primary::before { background: rgba(255,255,255,0.3); }
+        button.primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 0 15px rgba(211, 47, 47, 0.4);
+        }
+
+        /* Result Page */
+        #result-area {
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 80vh;
+        }
+
+        #result-title {
+            font-family: var(--font-serif);
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(255,82,82,0.3);
+        }
+
+        #result-desc {
+            font-size: 1rem;
+            color: #aaa;
+            margin-bottom: 30px;
+            max-width: 400px;
+            line-height: 1.8;
+        }
+
+        .result-card {
+            background: #151515;
+            border: 1px solid #333;
+            padding: 25px;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 4px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .stat-cell {
+            padding: 10px;
+            background: #1e1e1e;
+            border-radius: 4px;
+        }
+        .stat-cell label { font-size: 0.7rem; color: #666; display: block; margin-bottom: 4px; }
+        .stat-cell span { font-size: 0.95rem; color: #eee; font-weight: 500; }
+
+        .narrative-state {
+            font-family: var(--font-serif);
+            font-style: italic;
+            color: #90a4ae;
+            margin: 20px 0;
+            padding: 15px;
+            border-top: 1px solid #333;
+            border-bottom: 1px solid #333;
+        }
+
+        .aftertaste {
+            font-size: 1.1rem;
+            color: #ff8a80;
+            margin-top: 15px;
+            letter-spacing: 2px;
+        }
+
+        .replay-summary {
+            margin-top: 20px;
+            text-align: left;
+            font-size: 0.8rem;
+            color: #555;
+            max-height: 150px;
+            overflow-y: auto;
+            border-top: 1px dashed #333;
+            padding-top: 10px;
+        }
+
+        /* Debug Panel */
+        #debug-panel {
+            position: fixed;
+            bottom: 5px;
+            right: 5px;
+            opacity: 0.3;
+            z-index: 100;
+        }
+        #debug-panel:hover { opacity: 1; }
+        #debug-content { 
+            display: none; 
+            background: rgba(0,0,0,0.9); 
+            padding: 10px; 
+            border: 1px solid #444;
+            max-width: 300px;
+            font-size: 0.7rem;
+            color: #0f0;
+        }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <!-- Header -->
+    <header>
+        <h1>修仙·大逃杀</h1>
+        <div class="subtitle">PROJECT: BLOOD REALM</div>
+    </header>
+
+    <!-- Status Bar (HUD) -->
+    <div id="status-bar" class="status-bar hidden">
+        <div class="stat-item">
+            <span class="stat-label">理智 / SANITY</span>
+            <span id="gas-val" class="stat-value">10</span>
+        </div>
+        <div class="stat-item" style="align-items: flex-end;">
+            <span class="stat-label">线索 / CLUES</span>
+            <div id="clue-container" class="clue-indicator">
+                <div class="clue-dot"></div>
+                <div class="clue-dot"></div>
+                <div class="clue-dot"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Game Area -->
+    <div id="game-area">
+        <div id="system-msg" class="system-msg hidden"></div>
+        <div id="scene-text" class="scene-text">正在加载...</div>
+        <div id="choices" class="choices"></div>
+    </div>
+
+    <!-- Result Area (Hidden by default) -->
+    <div id="result-area" class="hidden">
+        <h2 id="result-title"></h2>
+        <div id="result-desc"></div>
+        
+        <div class="result-card">
+            <div id="result-content"></div>
+            <div class="replay-summary">
+                <div style="margin-bottom:5px; color:#777;">回放摘要</div>
+                <span id="replay-text"></span>
+            </div>
+        </div>
+
+        <div class="choices" style="margin-top:30px; width:100%; max-width:400px;">
+            <button class="primary" onclick="Game.init('B')">再次进入轮回</button>
+        </div>
+    </div>
+
+    <!-- Debug Panel -->
+    <div id="debug-panel">
+        <span id="debug-toggle" onclick="toggleDebug()" style="cursor:pointer; color:#444;">[DEBUG]</span>
+        <div id="debug-content">
+            <pre id="debug-json"></pre>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ========================
+   3) SKINS / VARIANTS
+   ======================== */
+const VARIANTS = {
+    // A: { ... } // Mode A Deprecated
+    B: {
+        title: "血色秘境·寻人",
+        gasName: "理智值",
+        lootName: "遗物",
+        goal: "找到失踪的道侣并带她离开",
+        styleClass: "mode-b",
+        intro: "此处是【血色禁地】，一种名为“噬心蛊”的病毒正在蔓延。你的道侣在此失踪，据说她为了压制体内的蛊毒，躲藏在某处。必须在理智被蛊毒彻底吞噬前找到她(收集2条线索)，并带她撤离。",
+        failMsg: "理智完全崩坏，蛊毒攻心，你堕落为只知杀戮的活尸，永远留在了这里...",
+    }
+};
+
+/* ========================
+   4) CONTENT / SCENES
+   ======================== */
+// Helper to get current variant text
+const T = (key) => VARIANTS[state.mode][key];
+
+const SCENES = {
+    start: {
+        id: 'start',
+        onEnter: () => {},
+        text: () => "", // Handled by intro scene directly now
+        choices: []
+    },
+    intro: {
+        id: 'intro',
+        narration: "紫色的毒雾贴着地面翻滚，像无数冰冷的蛇缠绕过你的脚踝。",
+        text: () => `${T('intro')}\n\n你站在秘境入口，四周弥漫着淡淡的紫雾。手腕上的刻度显示${T('gasName')}正在流逝。`,
+        choices: [
+            { text: "深吸一口气，冲入迷雾", action: "fork_1" },
+            { text: "检查装备，谨慎前行", action: "fork_1", effect: (s) => { s.gas += 1; s.logs.push("谨慎行事让你稍微平复了状态 (+1)"); } }
+        ]
+    },
+    fork_1: {
+        id: 'fork_1',
+        narration: "左边的密林深处传来骨骼碎裂的脆响，右边的遗迹在死寂中散发着腐朽的霉味。",
+        text: () => "前方出现岔路。左侧是茂密的【幽暗密林】，似乎有野兽低吼；右侧是【古修遗迹】，看起来死寂一片。",
+        choices: [
+            { text: "闯入幽暗密林 (风险高，路程短)", action: "beast_1", danger: true, effect: (s) => s.flags.path = 'forest' },
+            { text: "探索古修遗迹 (搜刮机会)", action: "room_a", effect: (s) => s.flags.path = 'ruins' }
+        ]
+    },
+    // Ruins Path
+    room_a: {
+        id: 'room_a',
+        narration: () => "空气中残留着一丝淡淡的血腥味，混合着未散尽的药香。这不是巧合，你很确定她来过这里。",
+        text: () => "遗迹大殿残破不堪。角落里有一具枯骨，怀中紧紧护着一个药囊。大殿中央有一个尚未熄灭的炼丹炉，似乎有人刚在这里尝试炼制解药。",
+        choices: [
+            { text: "搜尸 (获得线索)", action: "room_b", effect: (s) => {
+                s.loverClues += 1; s.logs.push("枯骨手中的药囊上绣着她的名字，里面是一张未完成的解毒丹方 (线索+1)");
+            }},
+            { text: "查看丹炉 (可能回复)", action: "room_b", effect: (s) => {
+                s.gas += 2; s.logs.push(`吸入丹炉残香，${T('gasName')}恢复 (+2)`);
+            }}
+        ]
+    },
+    room_b: {
+        id: 'room_b',
+        narration: "脚步声在空旷的回廊中回荡，每一下都像是踩在你的神经上。",
+        text: () => "穿过大殿，你发现墙壁上刻着一行血字：“不要相信任何人，出口在北面。”\n此时，你听到身后有脚步声。",
+        choices: [
+            { text: "设下埋伏", action: "hazard", danger: true, effect: (s) => {
+                s.gas -= 1; s.logs.push("埋伏花费了时间，但你解决了一个追踪者。");
+            }},
+            { text: "立刻离开", action: "hazard" }
+        ]
+    },
+    // Common Hazard
+    hazard: {
+        id: 'hazard',
+        narration: "每一次呼吸，肺部都像吸入了碎玻璃渣，灼烧感顺着气管蔓延。",
+        text: () => "你来到一片毒沼泽。这是必经之路，但毒气浓度极高。必须尽快通过。",
+        choices: [
+            { text: "服用辟毒丹强冲 (消耗物品)", action: "stash", effect: (s) => {
+                 s.logs.push("幸好你带着辟毒丹，安全通过。");
+            }},
+            { text: "屏息疾跑 (高风险)", action: "stash", danger: true, cost: 2, effect: (s) => s.logs.push(`强行冲过沼泽，${T('gasName')}大幅受损 (-2)`) }
+        ]
+    },
+    // Forest Path (Short but dangerous)
+    beast_1: {
+        id: 'beast_1',
+        narration: "腐烂的肉块从它身上掉落，发黑的血液滴在地上，发出‘滋滋’的腐蚀声。",
+        text: () => "一只双头妖狼拦住了去路！它浑身溃烂，散发着恶臭，显然已经被蛊毒深度感染。它的獠牙上挂着一块熟悉的布料。",
+        choices: [
+            { text: "正面搏杀", action: "stash", danger: true, cost: 1, effect: (s) => {
+                s.beatBeast = true;
+                s.logs.push("斩杀变异妖狼，发现它吞下了一个刻有她名字的护身符 (线索+1)"); s.loverClues += 1;
+            }},
+            { text: "使用隐匿符绕行", action: "stash", effect: (s) => s.logs.push("你悄悄绕过了妖狼。") }
+        ]
+    },
+    // Converge Point
+    stash: {
+        id: 'stash',
+        narration: "这里还残留着一丝微弱的灵力波动，像是黑夜中最后一点余温。",
+        text: () => "你发现了一个隐蔽的山洞，洞口设有简易的隔离阵法。地上散落着一些用过的符纸和药渣。",
+        choices: [
+            { text: "打坐调息", action: "signal", effect: (s) => { s.gas += 3; s.logs.push(`经过调息，${T('gasName')}显著恢复 (+3)`); }},
+            { text: "搜刮物资", action: "signal", effect: (s) => {
+                s.loverClues += 1; 
+                s.logs.push("墙上刻着她的留书：“蛊毒已入骨，勿念，速离。” (线索+1)"); 
+            }}
+        ]
+    },
+    signal: {
+        id: 'signal',
+        narration: (s) => s.loverClues >= 2 ? "那道灵光在风中摇曳，脆弱得像是一个随时会破灭的梦。" : "远处的光亮刺破了迷雾，显得格外诡异。",
+        text: () => {
+            if (state.loverClues >= 2) {
+                return "远处升起了一道微弱的灵力信标，那是她在理智崩溃前最后的求救！";
+            }
+            return "远处升起了一道求救信号，看起来像是陷阱，也可能是有幸存者。";
+        },
+        choices: [
+            { text: (s) => s.loverClues >= 2 ? "立刻前往救援！" : "过去看看 (可能有诈)", 
+              action: "beast_2", 
+              effect: (s) => {
+                  if (s.loverClues >= 2) {
+                      s.foundLover = true;
+                      s.logs.push("你找到了她！她正用最后的灵力压制体内的蛊毒，皮肤上布满了黑色的纹路。");
+                  } else {
+                      s.logs.push("你过去查看，只发现了一个诱饵装置。");
+                      s.gas -= 1;
+                  }
+              }
+            },
+            { text: "无视信号，继续赶路", action: "beast_2", effect: (s) => s.logs.push("你选择了冷酷地无视。") }
+        ]
+    },
+    beast_2: {
+        id: 'beast_2',
+        narration: "巨大的阴影笼罩下来，你甚至能闻到它口中喷出的腥甜毒气。",
+        text: () => {
+             const base = "通往出口的必经之路上，盘踞着一头被完全感染的巨型金刚魔猿，它的背上长出了恶心的肉瘤。";
+             if (state.foundLover) return base + "\n她虚弱地说：“别管我...我快控制不住了...你快走...”";
+             return base;
+        },
+        choices: [
+            { text: "拼死一战", action: "exit_path", danger: true, cost: 2, effect: (s) => {
+                s.beatBeast = true;
+                s.logs.push("经过惨烈的战斗，你击退了魔猿。");
+            }},
+            { text: "引开它 (技巧)", action: "exit_path", effect: (s) => {
+                if (s.foundLover) s.logs.push("你利用地形引开了魔猿，背着她通过，并将自己的灵气渡给她压制毒素。");
+                else s.logs.push("你灵活地穿过了防线。");
+            }}
+        ]
+    },
+    exit_path: {
+        id: 'exit_path',
+        narration: "传送阵的光芒近在咫尺，但你感觉不到一丝温暖，只有无尽的杀意。",
+        text: () => "传送阵就在前方！但是周围聚集了不少不怀好意的修士，都在等待阵法开启。",
+        choices: [
+            { text: "强行杀入阵中", action: "exit", danger: true, cost: 1, effect: (s) => s.logs.push("你浑身浴血冲入了阵法范围。") },
+            { text: "交出部分物资买路", action: "exit", effect: (s) => {
+                s.gas -= 1; s.logs.push("你低声下气地求饶，内心备受煎熬 (-1)");
+            }}
+        ]
+    },
+    exit: {
+        id: 'exit',
+        narration: "空间开始扭曲，眼前的景物被拉扯成五彩斑斓的光带。",
+        onEnter: (s) => {
+             // Calculate Logic handled in Engine, this is just a pre-calc check or text placeholder
+        },
+        text: () => "阵法光芒亮起，传送即将开始！",
+        choices: [
+            { text: "激活阵法 (结算)", action: "finish" }
+        ]
+    }
+};
+
+/* ========================
+   5) State & Reset
+   ======================== */
+const TARGET_DECISIONS = 12; // Approximation for progress bar
+let state = {};
+
+// Meta Progress Initialization
+let metaProgress = {
+    totalRuns: 0,
+    modeARuns: 0,
+    modeBRuns: 0,
+    // A Stats
+    totalDisciplesSaved: 0,
+    bestScoreA: 0,
+    // B Stats
+    loverRescueSuccess: 0,
+    loverNearMiss: 0,
+    lastFailTag: null
+};
+
+// Load from LocalStorage
+try {
+    const saved = localStorage.getItem('mud_meta_v1');
+    if (saved) {
+        metaProgress = { ...metaProgress, ...JSON.parse(saved) };
+    }
+} catch(e) { console.error("Load meta failed", e); }
+
+function saveMeta() {
+    try {
+        localStorage.setItem('mud_meta_v1', JSON.stringify(metaProgress));
+    } catch(e) {}
+}
+
+function resetState(mode) {
+    state = {
+        mode: 'B', // Force B
+        gas: 10,
+        loot: 0,
+        loverClues: 0,
+        foundLover: false,
+        beatBeast: false,
+        decisions: 0,
+        logs: [],
+        flags: {},
+        sceneId: 'intro'
+    };
+}
+
+/* ========================
+   6) Engine
+   ======================== */
+const Game = {
+    init: function(mode) {
+        // Force Mode B logic
+        resetState('B');
+        
+        // UI Reset
+        document.getElementById('status-bar').classList.remove('hidden');
+        document.getElementById('result-area').classList.add('hidden');
+        document.getElementById('game-area').classList.remove('hidden');
+        
+        this.track('game_start', { mode: 'B' });
+        this.goto('intro');
+    },
+
+    start: function(mode) {
+        this.init(mode);
+    },
+
+    goto: function(sceneId) {
+        if (sceneId === 'finish') {
+            this.finish();
+            return;
+        }
+
+        const scene = SCENES[sceneId];
+        state.sceneId = sceneId;
+        
+        // Gas Logic
+        // Skip gas cost for endgame scenes
+        if (sceneId !== 'intro' && sceneId !== 'start' && sceneId !== 'exit_path' && sceneId !== 'exit') {
+            state.gas -= 1;
+            // Renderer will show the flash
+            Renderer.showSystemMsg(`${T('gasName')} -1`);
+        }
+
+        // On Enter Hook
+        if (scene.onEnter) scene.onEnter(state);
+
+        // Check Fail
+        if (state.gas <= 0) {
+            this.fail();
+            return;
+        }
+
+        Renderer.renderScene(scene);
+        Renderer.updateStatus();
+        Debug.update();
+    },
+
+    choose: function(choiceIndex) {
+        if (!state.sceneId) {
+            console.error("State sceneId is missing!");
+            return;
+        }
+        const scene = SCENES[state.sceneId];
+        if (!scene) {
+             console.error("Scene not found:", state.sceneId);
+             return;
+        }
+        const choice = scene.choices[choiceIndex];
+
+        state.decisions++;
+        
+        // Cost
+        if (choice.cost) {
+            state.gas -= choice.cost;
+            Renderer.showSystemMsg(`${T('gasName')} -${choice.cost} (危险决策)`);
+        }
+
+        // Effect
+        if (choice.effect) {
+            choice.effect(state);
+        }
+
+        // Check Fail immediately after choice cost/effect
+        if (state.gas <= 0) {
+            this.fail();
+            return;
+        }
+
+        // Next
+        let nextSceneId = choice.action;
+        // Check if function
+        if (typeof nextSceneId === 'function') {
+            nextSceneId();
+            return;
+        } 
+        
+        this.goto(nextSceneId);
+    },
+
+    fail: function() {
+        this.showResult(false);
+    },
+
+    finish: function() {
+        // Logic for B Mode Exit
+        if (!state.foundLover) {
+            // Half fail
+            this.showResult(true, "bad_end");
+        } else {
+            this.showResult(true, "good_end");
+        }
+    },
+
+    showResult: function(survived, endType) {
+        document.getElementById('game-area').classList.add('hidden');
+        document.getElementById('status-bar').classList.add('hidden');
+        document.getElementById('result-area').classList.remove('hidden');
+        
+        const titleEl = document.getElementById('result-title');
+        const descEl = document.getElementById('result-desc');
+        const contentEl = document.getElementById('result-content');
+        const replayEl = document.getElementById('replay-text');
+
+        // Update Meta Progress
+        metaProgress.totalRuns += 1;
+        metaProgress.modeBRuns += 1;
+
+        let title, desc;
+        let html = '';
+
+        if (!survived) {
+            title = "【 陨 落 】";
+            desc = T('failMsg');
+            // Mode B Fail Analysis
+            let failTag = "时间管理失败"; // Default for gas out
+            // Simple heuristic for tags
+            if (state.loverClues === 0) failTag = "忽略线索";
+            else if (state.gas <= 0 && state.flags.path === 'forest') failTag = "过度贪婪"; 
+            else if (state.gas <= 0 && state.flags.path === 'ruins') failTag = "过度保守"; 
+            
+            metaProgress.lastFailTag = failTag;
+        } else {
+            // Mode B Result
+            if (endType === 'bad_end') {
+                title = "【 遗憾离场 】";
+                desc = "你独自一人逃离了血色禁地。虽然活了下来，但她的身影将成为你永恒的心魔。你偶尔会想起她最后那双被黑色纹路爬满的眼睛。";
+                
+                // Near Miss Logic
+                if (state.loverClues >= 2 && !state.foundLover) {
+                    metaProgress.loverNearMiss += 1;
+                    metaProgress.lastFailTag = "临门一脚";
+                } else {
+                        metaProgress.lastFailTag = "线索不足";
+                }
+            } else {
+                title = "【 神仙眷侣 】";
+                desc = "你紧紧握着她的手，一同踏入传送阵。你不断为她注入灵气，终于暂时压制了蛊毒。纵使前路凶险，至少此刻，你们通过了生死的考验。";
+                metaProgress.loverRescueSuccess += 1;
+                metaProgress.lastFailTag = null; // Clear fail tag on success
+            }
+
+            // Mode B Stats Display
+            let statusText = endType === 'good_end' ? "完美救援" : (state.loverClues >= 2 ? "接近成功" : "失败");
+            
+            html += `<div class="stat-grid">`;
+            html += `<div class="stat-cell"><label>本次结果</label><span>${statusText}</span></div>`;
+            html += `<div class="stat-cell"><label>剩余理智</label><span style="${state.gas<3?'color:#d32f2f':''}">${state.gas}</span></div>`;
+            html += `</div>`;
+            
+            // Emotional Dimensions
+            if (endType === 'good_end') {
+                // 1. Rescue Stance
+                let stance = "绝望型";
+                if (state.gas >= 4 && state.beatBeast) stance = "守护型 (Guardian)";
+                else if (state.gas <= 2) stance = "牺牲型 (Sacrificial)";
+                
+                // 2. Narrative State
+                let narState = "她靠在你肩上，呼吸微弱，却还活着。";
+                if (stance.includes("守护")) narState = "她还能与你并肩走完最后一段路，眼神中重燃了光芒。";
+                if (stance.includes("牺牲")) narState = "她看着浑身是伤的你，眼泪无声地滴落在你的手背上。";
+
+                // 3. Aftertaste
+                let aftertaste = "愿此刻永恒。";
+                if (stance.includes("守护")) aftertaste = "这一刻，你不敢回头。";
+                if (stance.includes("牺牲")) aftertaste = "你知道这不是结束，而是新的开始。";
+
+                html += `<div class="stat-cell" style="margin-bottom:15px"><label>救援姿态</label><span>${stance}</span></div>`;
+                html += `<div class="narrative-state">"${narState}"</div>`;
+                html += `<div class="aftertaste">${aftertaste}</div>`;
+            }
+
+            if (metaProgress.lastFailTag) {
+                html += `<div class="stat-cell" style="background:#2a1a1a"><label>最近失利归因</label><span style="color:#ff8a80">${metaProgress.lastFailTag}</span></div>`;
+            }
+            
+            html += `<div class="stat-grid" style="margin-top:20px; border-top:1px dashed #333; padding-top:10px;">`;
+            html += `<div class="stat-cell"><label>累计成功救援</label><span>${metaProgress.loverRescueSuccess} 次</span></div>`;
+            html += `<div class="stat-cell"><label>累计接近成功</label><span>${metaProgress.loverNearMiss} 次</span></div>`;
+            html += `</div>`;
+        }
+
+        titleEl.textContent = title;
+        descEl.textContent = desc;
+        contentEl.innerHTML = html;
+        replayEl.textContent = state.logs.join(" -> ");
+        
+        saveMeta(); // Save to LocalStorage
+        this.track('game_end', { survived, mode: state.mode });
+    },
+
+    track: function(evt, data) {
+        console.log(`[Track] ${evt}`, data);
+        try {
+            const history = JSON.parse(localStorage.getItem('mud_logs') || '[]');
+            history.push({ ts: Date.now(), evt, data });
+            localStorage.setItem('mud_logs', JSON.stringify(history));
+        } catch(e) {}
+    }
+};
+
+/* ========================
+   7) Renderer
+   ======================== */
+const Renderer = {
+    renderScene: function(scene) {
+        const text = typeof scene.text === 'function' ? scene.text(state) : scene.text;
+        
+        let html = '';
+        if (scene.narration) {
+            const nar = typeof scene.narration === 'function' ? scene.narration(state) : scene.narration;
+            html += `<div class="narration-text">${nar}</div>`;
+        }
+        html += text;
+        
+        document.getElementById('scene-text').innerHTML = html;
+
+        const choicesContainer = document.getElementById('choices');
+        choicesContainer.innerHTML = '';
+
+        scene.choices.forEach((c, idx) => {
+            const btn = document.createElement('button');
+            let btnText = typeof c.text === 'function' ? c.text(state) : c.text;
+            
+            // Check risk
+            if (c.danger || c.cost) {
+                btn.classList.add('high-risk');
+            }
+            if (c.class) {
+                btn.classList.add(c.class);
+            }
+
+            btn.textContent = btnText;
+            btn.onclick = () => Game.choose(idx);
+            choicesContainer.appendChild(btn);
+        });
+    },
+
+    updateStatus: function() {
+        // Update Gas
+        const gasEl = document.getElementById('gas-val');
+        gasEl.textContent = state.gas;
+        if (state.gas <= 3) gasEl.classList.add('danger');
+        else gasEl.classList.remove('danger');
+
+        // Update Clues
+        const dots = document.querySelectorAll('.clue-dot');
+        dots.forEach((dot, idx) => {
+            if (idx < state.loverClues) dot.classList.add('active');
+            else dot.classList.remove('active');
+        });
+    },
+
+    showSystemMsg: function(msg) {
+        const el = document.getElementById('system-msg');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        // Reset animation
+        el.style.animation = 'none';
+        el.offsetHeight; /* trigger reflow */
+        el.style.animation = 'fadeIn 0.5s';
+        
+        setTimeout(() => {
+            // Optional: fade out
+        }, 3000);
+    }
+};
+
+/* ========================
+   8) Debug Panel
+   ======================== */
+const Debug = {
+    update: function() {
+        const data = {
+            scene: state.sceneId,
+            gas: state.gas,
+            mode: state.mode,
+            flags: state.flags,
+            logs: state.logs.slice(-5),
+            meta: metaProgress
+        };
+        document.getElementById('debug-json').textContent = JSON.stringify(data, null, 2);
+    }
+};
+
+function toggleDebug() {
+    const el = document.getElementById('debug-content');
+    el.style.display = el.style.display === 'block' ? 'none' : 'block';
+}
+
+/* ========================
+   10) Init
+   ======================== */
+// Auto-start game in Mode B
+Game.init('B');
+
+</script>
+</body>
+</html>
